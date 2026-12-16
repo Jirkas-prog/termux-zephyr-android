@@ -5,6 +5,12 @@ nainstaluje Ubuntu v proot a připraví Zephyr pro cvičení **zephyr4squirrels*
 Umí sestavit a spustit ESP32 v QEMU, otevřít editor/terminál, vytvořit zálohu
 a stáhnout aktualizace z GitHubu. **Root, Magisk, odemknutí bootloaderu ani Docker nejsou potřeba.**
 
+[![Illustration of the Android setup steps, environment controls and exercise selector](docs/previews/termux-zephyr-android.webp)](docs/previews/termux-zephyr-android.webp)
+
+_Illustrated walkthrough of the Android app. Set up Termux and Ubuntu, then choose a Zephyr exercise._
+
+[Browse the full project catalog](https://github.com/Jirkas-prog/Jirkas-prog/blob/main/catalog.md)
+
 ## Instalace na tabletu
 
 1. Z [nejnovějšího vydání](https://github.com/Jirkas-prog/termux-zephyr-android/releases/latest)
