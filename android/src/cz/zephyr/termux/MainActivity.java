@@ -56,10 +56,10 @@ public final class MainActivity extends Activity {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (!active) return;
-            String message = prefs.getString("notice", "");
+            String message = AppLanguage.notice(MainActivity.this);
             if (!message.isEmpty() && !message.contentEquals(notice.getText())) notice.setText(message);
             renderStatus();
-            if (hasBridge() && System.currentTimeMillis() - lastRequest > 5000) command("status");
+            if (prefs.contains("language") && hasBridge() && System.currentTimeMillis() - lastRequest > 5000) command("status");
             pendingApk();
             handler.postDelayed(this, 1500);
         }
@@ -70,6 +70,7 @@ public final class MainActivity extends Activity {
         prefs = getSharedPreferences("bridge", 0);
         if (saved != null) selected = saved.getString("exercise", "hello_world");
         layout();
+        if (!prefs.contains("language")) chooseLanguage(true);
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         selected = selection();
@@ -89,6 +90,7 @@ public final class MainActivity extends Activity {
         pendingApk();
     }
     @Override protected void onPause() { active = false; handler.removeCallbacks(poll); super.onPause(); }
+    private String s(int id, Object... args) { return AppLanguage.text(this, id, args); }
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 
     private TextView text(String value, int size, int color) {
@@ -152,50 +154,51 @@ public final class MainActivity extends Activity {
         body = new LinearLayout(this); body.setOrientation(1); body.setPadding(dp(20), dp(8), dp(20), dp(32));
         scroll.addView(body); root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
-        TextView intro = text("Zephyr na tabletu. Bez rootu.", 25, INK); intro.setTypeface(null, Typeface.BOLD);
+        TextView intro = text(s(R.string.intro), 25, INK); intro.setTypeface(null, Typeface.BOLD);
         body.addView(intro);
-        body.addView(text("Cvičení zephyr4squirrels · Ubuntu v proot · ESP32 v QEMU", 16, INK));
-        state = text("Připraveno k propojení s Termuxem", 18, TEAL); body.addView(state);
+        body.addView(text(s(R.string.subtitle), 16, INK));
+        state = text(s(R.string.ready), 18, TEAL); body.addView(state);
         versions = text("", 14, INK); body.addView(versions);
-        notice = text(prefs.getString("notice", "První spuštění: dokončete kroky 1–3 níže."), 16, INK); body.addView(notice);
-        title("Začínáme");
+        notice = text(AppLanguage.notice(this), 16, INK); body.addView(notice);
+        body.addView(button(s(R.string.language), () -> chooseLanguage(false)));
+        title(s(R.string.getting_started));
         GridLayout setup = grid();
-        add(setup, "1  Stáhnout Termux", () -> download(true), false);
-        add(setup, "2  Propojit Termux", this::bootstrap, false);
-        add(setup, "3  Povolit příkazy", () -> permission(() -> command("status")), false);
-        body.addView(text("Termux jednou otevřete a vložte připravený příkaz. Android si vyžádá potvrzení instalace APK a oprávnění. Potom vše ovládáte zde.", 14, INK));
-        title("Prostředí");
+        add(setup, s(R.string.download_termux), () -> download(true), false);
+        add(setup, s(R.string.connect_termux), this::bootstrap, false);
+        add(setup, s(R.string.allow_commands), () -> permission(() -> command("status")), false);
+        body.addView(text(s(R.string.setup_hint), 14, INK));
+        title(s(R.string.environment));
         GridLayout environment = grid();
-        add(environment, "Instalovat / opravit", () -> permission(() -> command("install")), true);
-        add(environment, "Aktualizovat prostředí", () -> permission(() -> command("update")), true);
-        add(environment, "Zálohovat cvičení", () -> permission(() -> command("backup")), true);
-        body.addView(text("První instalace: alespoň 12 GiB volného místa, doporučeno 20 GiB a 6 GiB RAM. Nechte Termux běžet; v nastavení baterie mu povolte neomezený běh.", 14, INK));
-        title("Cvičení");
-        TextView exerciseLabel = text("Vybrané cvičení", 16, INK); body.addView(exerciseLabel);
+        add(environment, s(R.string.install_repair), () -> permission(() -> command("install")), true);
+        add(environment, s(R.string.update_environment), () -> permission(() -> command("update")), true);
+        add(environment, s(R.string.backup_exercises), () -> permission(() -> command("backup")), true);
+        body.addView(text(s(R.string.requirements), 14, INK));
+        title(s(R.string.exercises));
+        TextView exerciseLabel = text(s(R.string.selected_exercise), 16, INK); body.addView(exerciseLabel);
         exercises = new Spinner(this); exercises.setId(View.generateViewId()); exerciseLabel.setLabelFor(exercises.getId());
-        exercises.setMinimumHeight(dp(56)); exercises.setContentDescription("Vybrané cvičení");
+        exercises.setMinimumHeight(dp(56)); exercises.setContentDescription(s(R.string.selected_exercise));
         body.addView(exercises, new LinearLayout.LayoutParams(-1, dp(56)));
         try {
             JSONArray names = new JSONObject(prefs.getString("status", "{}")).optJSONArray("apps");
             setExercises(names == null ? new JSONArray() : names);
         } catch (Exception ignored) { setExercises(new JSONArray()); }
         GridLayout work = grid();
-        add(work, "Sestavit  ·  Ctrl+B", () -> permission(() -> command("build")), true);
-        add(work, "Spustit  ·  Ctrl+R", () -> permission(() -> command("run")), true);
-        add(work, "Upravit zdroj", () -> permission(() -> command("edit")), true);
-        add(work, "Linuxový terminál", () -> permission(() -> command("shell")), true);
-        add(work, "Otevřít Termux", this::openTermux, false);
-        add(work, "Obnovit stav  ·  Ctrl+L", () -> permission(() -> command("status")), false);
-        title("Aktualizace a nápověda");
+        add(work, s(R.string.build), () -> permission(() -> command("build")), true);
+        add(work, s(R.string.run), () -> permission(() -> command("run")), true);
+        add(work, s(R.string.edit), () -> permission(() -> command("edit")), true);
+        add(work, s(R.string.shell), () -> permission(() -> command("shell")), true);
+        add(work, s(R.string.open_termux), this::openTermux, false);
+        add(work, s(R.string.refresh), () -> permission(() -> command("status")), false);
+        title(s(R.string.updates_help));
         GridLayout more = grid();
-        add(more, "Verze na GitHubu", this::checkUpdates, false);
-        add(more, "Aktualizovat průvodce", () -> download(false), false);
-        add(more, "Nápověda  ·  F1", this::help, false);
-        title("Průběh operace");
-        log = text("Zatím bez výpisu.", 13, Color.WHITE); log.setTypeface(Typeface.MONOSPACE);
+        add(more, s(R.string.github_versions), this::checkUpdates, false);
+        add(more, s(R.string.update_app), () -> download(false), false);
+        add(more, s(R.string.help), this::help, false);
+        title(s(R.string.operation_log));
+        log = text(s(R.string.no_output), 13, Color.WHITE); log.setTypeface(Typeface.MONOSPACE);
         log.setTextIsSelectable(true); log.setPadding(dp(16), dp(16), dp(16), dp(16)); log.setBackground(background(INK, 0));
         body.addView(log, new LinearLayout.LayoutParams(-1, -2));
-        body.addView(text("Tab / Shift+Tab: pohyb · Enter / mezerník: tlačítko · kolečko a touchpad: posun\nQEMU: Ctrl+A, potom X · nano: Ctrl+O uložit, Ctrl+X zavřít", 14, INK));
+        body.addView(text(s(R.string.keyboard_hint), 14, INK));
     }
 
     private void setExercises(JSONArray names) {
@@ -209,14 +212,29 @@ public final class MainActivity extends Activity {
         exercises.setSelection(Math.max(0, appNames.indexOf(selected)));
     }
     private String selection() { return exercises != null && exercises.getSelectedItem() != null ? exercises.getSelectedItem().toString() : "hello_world"; }
-    private void say(String message) {
-        prefs.edit().putString("notice", message).apply();
-        if (!isDestroyed()) runOnUiThread(() -> { if (notice != null) notice.setText(message); });
+    private void say(int id, Object... args) {
+        prefs.edit().remove("notice").putString("notice_record", AppLanguage.message(this, id, args).toString()).apply();
+        if (!isDestroyed()) runOnUiThread(() -> { if (notice != null) notice.setText(AppLanguage.notice(this)); });
+    }
+    private void chooseLanguage(boolean firstRun) {
+        AlertDialog.Builder chooser = new AlertDialog.Builder(this).setTitle(s(R.string.language_title))
+            .setSingleChoiceItems(new String[]{s(R.string.language_cs), s(R.string.language_en)}, AppLanguage.code(this).equals("cs") ? 0 : 1,
+                (dialog, which) -> {
+                    selected = selection();
+                    prefs.edit().putString("language", which == 0 ? "cs" : "en").remove("notice").apply();
+                    dialog.dismiss();
+                    layout();
+                    renderStatus();
+                    // Keep the structured status so changing language also translates a pending error.
+                    pendingApk();
+                }).setCancelable(!firstRun);
+        if (!firstRun) chooser.setNegativeButton(s(R.string.close), null);
+        chooser.show();
     }
     private boolean installed() { return getPackageManager().getLaunchIntentForPackage("com.termux") != null; }
     private boolean hasBridge() { return installed() && checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED; }
     private void permission(Runnable action) {
-        if (!installed()) { say("Nejprve nainstalujte a otevřete Termux (krok 1)."); return; }
+        if (!installed()) { say(R.string.missing_termux_setup); return; }
         if (hasBridge()) action.run();
         else { afterPermission = action; requestPermissions(new String[]{PERMISSION}, 10); }
     }
@@ -224,26 +242,26 @@ public final class MainActivity extends Activity {
         super.onRequestPermissionsResult(request, permissions, results);
         if (request == 10 && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
             if (afterPermission != null) afterPermission.run();
-        } else say("Povolte v informacích o aplikaci oprávnění ke spouštění příkazů v Termuxu.");
+        } else say(R.string.permission_denied);
         afterPermission = null;
     }
     private void openTermux() {
         Intent launch = getPackageManager().getLaunchIntentForPackage("com.termux");
-        if (launch == null) say("Termux ještě není nainstalován."); else startActivity(launch);
+        if (launch == null) say(R.string.missing_termux); else startActivity(launch);
     }
     private void bootstrap() {
         String tag;
         try { tag = "v" + getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
-        catch (PackageManager.NameNotFoundException error) { say("Nelze zjistit verzi průvodce."); return; }
-        if (!tag.matches("v[0-9]+\\.[0-9]+\\.[0-9]+")) { say("Neplatné číslo vydání."); return; }
+        catch (PackageManager.NameNotFoundException error) { say(R.string.version_unavailable); return; }
+        if (!tag.matches("v[0-9]+\\.[0-9]+\\.[0-9]+")) { say(R.string.invalid_version); return; }
         String command = "apt-get update && apt-get upgrade -y --with-new-pkgs --no-install-recommends -o Dpkg::Options::=--force-confold && apt-get install -y --no-install-recommends git && "
             + "(test -d \"$HOME/termux-zephyr-android/.git\" || git clone --depth 1 --branch " + tag + " https://github.com/" + Updates.REPO + ".git \"$HOME/termux-zephyr-android\") && "
             + "test \"$(git -C \"$HOME/termux-zephyr-android\" remote get-url origin)\" = 'https://github.com/" + Updates.REPO + ".git' && "
             + "bash \"$HOME/termux-zephyr-android/scripts/termux-bootstrap.sh\"";
-        ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Propojení Termuxu", command));
-        say("Příkaz je ve schránce. V Termuxu jej vložte dlouhým podržením → Paste (nebo Ctrl+Alt+V), potvrďte Enter. Po dokončení se vraťte ke kroku 3.");
-        new AlertDialog.Builder(this).setTitle("Propojení bez rootu").setMessage("Příkaz byl zkopírován. Vložte jej do Termuxu a stiskněte Enter. Stáhne správce z tohoto veřejného repozitáře a povolí jeho propojení.\n\n" + command)
-            .setPositiveButton("Otevřít Termux", (dialog, which) -> openTermux()).setNegativeButton("Zavřít", null).show();
+        ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText(s(R.string.clipboard_label), command));
+        say(R.string.bootstrap_copied);
+        new AlertDialog.Builder(this).setTitle(s(R.string.bootstrap_title)).setMessage(s(R.string.bootstrap_message, command))
+            .setPositiveButton(s(R.string.open_termux), (dialog, which) -> openTermux()).setNegativeButton(s(R.string.close), null).show();
     }
 
     private void command(String action) {
@@ -256,7 +274,7 @@ public final class MainActivity extends Activity {
         try {
             boolean interactive = action.equals("run") || action.equals("shell") || action.equals("edit");
             String app = selection();
-            if (!app.matches("[a-zA-Z0-9_-]+")) throw new Exception("Neplatné cvičení.");
+            if (!app.matches("[a-zA-Z0-9_-]+")) throw new Updates.Failure(R.string.invalid_exercise);
             Intent callback = new Intent(this, ResultReceiver.class);
             callback.setData(Uri.parse("zephyr://result/" + token));
             String previous = prefs.getString("active:" + action, "");
@@ -276,13 +294,13 @@ public final class MainActivity extends Activity {
             intent.putExtra("com.termux.RUN_COMMAND_PENDING_INTENT", pending);
             startService(intent);
             lastRequest = System.currentTimeMillis();
-            if (!action.equals("status")) say("Odesláno do Termuxu: " + action + ". Průběh se objeví níže.");
+            if (!action.equals("status")) say(R.string.command_sent, action);
             // Start the terminal from our visible Activity; no overlay permission is needed.
             if (interactive) openTermux();
         } catch (Exception error) {
             prefs.edit().remove("pending:" + token).remove("active:" + action).apply();
             lastRequest = System.currentTimeMillis();
-            say("Propojení: " + error.getMessage() + "\nDokončete krok 2 a nechte Termux spuštěný.");
+            say(R.string.bridge_error, AppLanguage.error(this, error));
         }
     }
 
@@ -292,22 +310,24 @@ public final class MainActivity extends Activity {
             boolean busy = data.optBoolean("busy");
             for (Button button : commands) button.setEnabled(!busy);
             String phase = data.optString("phase");
-            String heading = busy ? "Probíhá: " + data.optString("action") : data.optString("message", "Čekám na propojení s Termuxem");
+            String heading = busy ? s(R.string.running_action, data.optString("action")) : data.optString("message", s(R.string.waiting));
             state.setText(heading); state.setTextColor(phase.equals("error") || phase.equals("interrupted") ? Color.rgb(163, 48, 35) : TEAL);
             JSONObject env = data.optJSONObject("installed");
             String zephyr = env == null ? "" : env.optString("zephyr");
-            versions.setText("Průvodce " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName + "  ·  " + (zephyr.isEmpty() ? "Zephyr zatím neinstalován" : "Zephyr " + zephyr) + (data.has("free_gib") ? "  ·  Volno " + data.optDouble("free_gib") + " GiB" : ""));
+            versions.setText(s(R.string.versions, getPackageManager().getPackageInfo(getPackageName(), 0).versionName,
+                zephyr.isEmpty() ? s(R.string.zephyr_missing) : "Zephyr " + zephyr)
+                + (data.has("free_gib") ? s(R.string.free_space, data.optDouble("free_gib")) : ""));
             JSONArray apps = data.optJSONArray("apps");
             if (apps != null) { selected = selection(); setExercises(apps); }
-            String output = data.optString("log", "Zatím bez výpisu.");
+            String output = data.optString("log", s(R.string.no_output));
             if (!output.contentEquals(log.getText())) log.setText(output);
             long received = prefs.getLong("received", 0);
             String error = prefs.getString("error", "");
             if (received > lastReceived) {
                 lastReceived = received;
-                if (!error.isEmpty()) say("Termux: " + error + "\nPokud propojení chybí, dokončete krok 2.");
+                if (!error.isEmpty()) say(R.string.termux_error, error);
             }
-        } catch (Exception error) { say("Stav zatím není dostupný: " + error.getMessage()); }
+        } catch (Exception error) { say(R.string.status_error, AppLanguage.error(this, error)); }
     }
 
     private void download(boolean termux) {
@@ -317,17 +337,18 @@ public final class MainActivity extends Activity {
             pendingApk();
             return;
         }
-        if (!downloading.compareAndSet(false, true)) { say("Stahování již probíhá."); return; }
+        if (!downloading.compareAndSet(false, true)) { say(R.string.download_busy); return; }
         new Thread(() -> {
             try {
                 File apk = Updates.download(getApplicationContext(), termux, this::say);
                 prefs.edit().putString("ready_apk", apk.getName()).putBoolean("install_requested", false).apply();
                 runOnUiThread(() -> { if (active) pendingApk(); });
-            } catch (Exception error) { say("Stahování selhalo: " + error.getMessage()); }
+            } catch (Exception error) { say(R.string.download_failed, AppLanguage.error(this, error)); }
             finally { downloading.set(false); }
         }, "github-download").start();
     }
     private void pendingApk() {
+        if (!prefs.contains("language")) return;
         String ready = prefs.getString("ready_apk", "");
         if (ready.isEmpty()) return;
         if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()
@@ -339,7 +360,7 @@ public final class MainActivity extends Activity {
     private void installApk(File apk) {
         try {
             if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-                say("Povolte tomuto průvodci instalaci aplikací a vraťte se zpět.");
+                say(R.string.install_permission);
                 startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
                 return;
             }
@@ -348,22 +369,22 @@ public final class MainActivity extends Activity {
             install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             prefs.edit().remove("ready_apk").apply();
             startActivity(install);
-        } catch (Exception error) { say("Instalátor: " + error.getMessage()); }
+        } catch (Exception error) { say(R.string.installer_error, AppLanguage.error(this, error)); }
     }
     private void checkUpdates() {
-        say("Kontroluji GitHub…");
+        say(R.string.checking_github);
         new Thread(() -> {
             try {
                 JSONObject ours = Updates.release(Updates.REPO), termux = Updates.release("termux/termux-app");
-                say("Na GitHubu: průvodce a prostředí " + ours.getString("tag_name") + ", Termux " + termux.getString("tag_name") + ". Aktualizaci spusťte odpovídajícím tlačítkem.");
-            } catch (Exception error) { say("Aktualizace: " + error.getMessage()); }
+                say(R.string.github_versions_result, ours.getString("tag_name"), termux.getString("tag_name"));
+            } catch (Exception error) { say(R.string.update_error, AppLanguage.error(this, error)); }
         }, "github-check").start();
     }
     private void help() {
-        new AlertDialog.Builder(this).setTitle("Zephyr pro Termux")
-            .setMessage("1. Nainstalujte GitHub Termux a jednou jej otevřete.\n2. Zkopírujte a vložte příkaz pro propojení.\n3. Povolte příkazy a zvolte Instalovat.\n4. Vyberte cvičení → Sestavit → Spustit.\n\nBez rootu. Ubuntu používá proot; označení root uvnitř Ubuntu není root Androidu.\n\nTab/Shift+Tab, šipky, Enter a mezerník ovládají běžné prvky Androidu. Dotyk, myš i touchpad používají stejné akce.\nCtrl+B sestaví, Ctrl+R spustí, Ctrl+L obnoví stav.\n\nQEMU: Ctrl+A, X. nano: Ctrl+O uloží, Ctrl+X zavře.\n\nZálohy: ~/zephyr-backups. Práce: ~/zephyr-work/zephyr4squirrels. Aktualizace zachovávají změny; při konfliktu se zastaví.\n\nFyzické ESP32 přes USB vyžaduje další řešení; tato verze používá emulátor. Žádná telemetrie.")
-            .setPositiveButton("Zavřít", null)
-            .setNeutralButton("Dokumentace", (dialog, which) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/" + Updates.REPO))))
+        new AlertDialog.Builder(this).setTitle(s(R.string.app_name))
+            .setMessage(s(R.string.help_text))
+            .setPositiveButton(s(R.string.close), null)
+            .setNeutralButton(s(R.string.documentation), (dialog, which) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/" + Updates.REPO))))
             .show();
     }
     @Override public boolean onKeyShortcut(int code, KeyEvent event) {

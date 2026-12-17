@@ -62,8 +62,8 @@ jobs:
           trap 'rm -f "$KEYSTORE_PATH"' EXIT
           printf '%s' "$SIGNING_KEY_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           python3 tools/build.py
-      - name: Publish APK and checksum
+      - name: Prepare draft APK release for verification
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" dist/zephyr-termux.apk dist/SHA256SUMS.txt --title "Zephyr pro Termux $RELEASE_TAG" --notes-file RELEASE.md
+        run: gh release create "$RELEASE_TAG" dist/*.apk dist/SHA256SUMS.txt --draft --title "Zephyr for Termux $RELEASE_TAG" --notes-file RELEASE.md

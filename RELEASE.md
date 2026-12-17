@@ -1,18 +1,17 @@
-Opravné vydání **1.0.2** — Android bez rootu.
+# Zephyr for Termux 1.0.3
 
-- Oprava instalace ověřuje původní příklad v samostatné složce. Nedokončený nebo změněný studentský `hello_world` už nezpůsobí falešné selhání instalace.
-- Aktualizace chrání i vlastní commity správce a Zephyru, kontroluje origin a odmítá návrat správce na starší vydání.
-- Otočení displeje zachová vybrané cvičení. Pomalá odpověď Termuxu se neruší každých pět sekund a úspěšná obnova stavu nesmaže chybu operace.
-- Stahování APK se při obnovení aktivity nespustí souběžně podruhé. Dokončený soubor se po návratu nabídne k instalaci.
-- Neúspěšná záloha po sobě nenechává neúplný archiv. Záznam dokončené instalace se zapisuje atomicky.
-- Regresní testy ochrany dat, záloh a Android rozhraní.
+This update adds Czech and English throughout the Android companion.
 
-Stáhněte **zephyr-termux.apk**. Stávající instalaci aktualizujte přes Android instalátor
-a v průvodci zvolte **Aktualizovat prostředí**, aby se opravily také skripty v Termuxu.
-Pro novou instalaci postupujte podle kroků 1–3 v aplikaci.
-Soubor **SHA256SUMS.txt** obsahuje kontrolní součet APK.
-Požadován 64bitový Android 7+, alespoň 12 GiB volného místa; doporučeno 20 GiB a 6 GiB RAM.
+- Choose a language on first launch or change it from the main screen. The choice survives a restart and an upgrade from 1.0.2.
+- Setup, help, accessible labels, download progress and updater errors use Android string resources. Terminal commands, protocol values and student data are preserved.
+- Add adaptive and themed launcher icons while keeping the original Z mark and the legacy icon.
+- Keep the existing package name and signing certificate. versionCode increases to 10003.
+- Add regression checks for localization, language persistence, migration and layout.
 
-První systémové potvrzení instalace a oprávnění provede uživatel. Root Androidu se nepoužívá.
-Přímé flashování fyzického ESP32 přes USB není v této verzi zahrnuto.
-Ověřeno v Android 15 x86_64 emulátoru; fyzický ARM64 tablet zatím nebyl připojen k testování.
+Download **Zephyr-Termux-Android-1.0.3.apk** for manual installation. **zephyr-termux.apk** is a byte-identical compatibility name used by the companion updater. Compare the APK with **SHA256SUMS.txt**.
+
+Install over 1.0.2 without uninstalling it. Select the interface language when prompted. Existing Termux work remains in place. Android asks for permission before installing applications. No Android root is required.
+
+Requirements: Android 7.0 / API 24+, 64-bit ARM64 or x86_64 userspace, at least 12 GiB free for a new environment; 20 GiB and 6 GiB RAM recommended. Direct USB flashing of physical ESP32 boards is not included.
+
+See **docs/TESTING.md** for the exact validation scope and device limitations. Export exercise backups before uninstalling Termux; uninstalling the companion alone does not remove Termux data.

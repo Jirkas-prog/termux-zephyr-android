@@ -1,4 +1,10 @@
-App icons using Lucide / Feather artwork
+Version 1.0.3 artwork
+zephyr-termux/icon-1.0.3.png is rendered from this project's native Z launcher icon.
+zephyr-termux/preview-1.0.3.jpg is an actual screenshot of this project's Android
+app on an isolated emulator with an empty test profile. No personal data is used.
+These two files are covered by the repository's MIT license.
+
+Earlier app icons using Lucide / Feather artwork
 zephyr-termux/icon.png
 
 ISC License

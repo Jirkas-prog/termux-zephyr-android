@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,7 +21,7 @@ def run(*args):
 for directory in ('classes', 'dex'):
     (BUILD / directory).mkdir(exist_ok=True)
 run(TOOLS / 'aapt2', 'link', '-I', JAR, '--manifest', ROOT / 'tests/android/AndroidManifest.xml', '-o', BUILD / 'unsigned.apk')
-run('javac', '--release', '8', '-encoding', 'UTF-8', '-classpath', str(JAR) + os.pathsep + str(ROOT / 'build/classes'), '-d', BUILD / 'classes', ROOT / 'tests/android/SmokeTests.java')
+run('javac', '--release', '8', '-encoding', 'UTF-8', '-classpath', str(JAR) + os.pathsep + str(ROOT / 'build/classes'), '-d', BUILD / 'classes', *sorted((ROOT / 'tests/android').glob('*.java')))
 with zipfile.ZipFile(BUILD / 'classes.zip', 'w') as archive:
     for file in (BUILD / 'classes').rglob('*.class'):
         archive.write(file, file.relative_to(BUILD / 'classes'))
@@ -32,6 +33,8 @@ key = os.environ.get('KEYSTORE_PATH', str(ROOT / 'build/development.jks'))
 os.environ.setdefault('KEYSTORE_PASSWORD', 'android')
 run(TOOLS / 'apksigner', 'sign', '--ks', key, '--ks-key-alias', 'zephyr', '--ks-pass', 'env:KEYSTORE_PASSWORD',
     '--out', BUILD / 'test.apk', BUILD / 'aligned.apk')
+if '--build-only' in sys.argv:
+    raise SystemExit(0)
 adb = [SDK / 'platform-tools/adb']
 if os.environ.get('ANDROID_SERIAL'):
     adb += ['-s', os.environ['ANDROID_SERIAL']]

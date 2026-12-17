@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cz.zephyr.termux.tests">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
     <instrumentation android:name="cz.zephyr.termux.SmokeTests" android:targetPackage="cz.zephyr.termux" />
+    <instrumentation android:name="cz.zephyr.termux.LanguageTests" android:targetPackage="cz.zephyr.termux" />
+    <instrumentation android:name="cz.zephyr.termux.UpdateTests" android:targetPackage="cz.zephyr.termux" />
     <application android:label="Zephyr UI tests" />
 </manifest>

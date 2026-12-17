@@ -14,7 +14,9 @@
       "url": "https://github.com/Jirkas-prog/termux-zephyr-android/releases/download/v1.0.2/zephyr-termux.apk",
       "sha256": "637bcc05d72a32ae97312f49a5aee1f793e3b7f7d0628cf820722627ab8a7304",
       "iconUrl": "https://raw.githubusercontent.com/Jirkas-prog/termux-zephyr-android/main/store/zephyr-termux/icon.png",
-      "screenshotUrl": "https://raw.githubusercontent.com/Jirkas-prog/termux-zephyr-android/main/store/zephyr-termux/preview.jpg"
+      "screenshotUrl": "https://raw.githubusercontent.com/Jirkas-prog/termux-zephyr-android/main/store/zephyr-termux/preview.jpg",
+      "nameEn": "Termux Zephyr",
+      "descriptionEn": "Set up a Zephyr environment in Termux without root. Finish installation on a device with at least 12 GiB of free space."
     }
   ]
 }

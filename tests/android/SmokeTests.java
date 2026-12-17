@@ -62,6 +62,17 @@ public final class SmokeTests extends Instrumentation {
         SystemClock.sleep(400);
         require(!window().findAccessibilityNodeInfosByText(title).isEmpty(), "Dialog not opened: " + title);
     }
+    private void waitForPackage(String name, boolean installer) {
+        for (int i = 0; i < 160; i++) {
+            android.view.accessibility.AccessibilityNodeInfo root = getUiAutomation().getRootInActiveWindow();
+            if (root != null && root.getPackageName() != null && root.getPackageName().toString().contains(name)) {
+                require(root.findAccessibilityNodeInfosByText("problem parsing").isEmpty(), "Installer could not parse the APK");
+                if (!installer || !root.findAccessibilityNodeInfosByText("Termux").isEmpty()) return;
+            }
+            SystemClock.sleep(250);
+        }
+        throw new AssertionError("Expected system screen did not become ready: " + name);
+    }
     private void tap(View view) {
         int[] location = new int[2];
         runOnMainSync(() -> view.getLocationOnScreen(location));
@@ -115,6 +126,7 @@ public final class SmokeTests extends Instrumentation {
         Bundle result = new Bundle();
         try {
             require(android.os.Process.myUid() >= 10000, "Test must run as an ordinary app UID");
+            getTargetContext().getSharedPreferences("bridge", 0).edit().putString("language", "cs").commit();
             getUiAutomation();
             Intent intent = new Intent(Intent.ACTION_MAIN).setClassName("cz.zephyr.termux", "cz.zephyr.termux.MainActivity")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -144,14 +156,12 @@ public final class SmokeTests extends Instrumentation {
                         runOnMainSync(() -> {
                             try { pending.invoke(activity); } catch (Exception error) { throw new AssertionError(error); }
                         });
-                        SystemClock.sleep(2000);
-                        String shown = window().getPackageName().toString();
-                        require(allowed ? shown.contains("packageinstaller") : shown.equals("com.android.settings"), "Pending APK did not open the expected system screen: " + shown);
+                        waitForPackage(allowed ? "packageinstaller" : "com.android.settings", allowed);
                         key(KeyEvent.KEYCODE_BACK); SystemClock.sleep(3000);
                         require("cz.zephyr.termux".contentEquals(window().getPackageName()), "Denied permission reopens settings in a loop");
                         require(allowed ? !prefs.contains("ready_apk") : prefs.contains("ready_apk"), "Pending APK state is incorrect");
                         if (!allowed) {
-                            runOnMainSync(() -> find(activity.getWindow().getDecorView(), "1  Stáhnout").performClick());
+                            runOnMainSync(() -> find(activity.getWindow().getDecorView(), AppLanguage.text(getTargetContext(), R.string.download_termux)).performClick());
                             SystemClock.sleep(1000);
                             require("com.android.settings".contentEquals(window().getPackageName()), "Retry did not reuse the downloaded APK");
                             key(KeyEvent.KEYCODE_BACK);
@@ -161,7 +171,8 @@ public final class SmokeTests extends Instrumentation {
                     finish(Activity.RESULT_OK, result); return;
                 }
                 if (operation.equals("download-termux") || operation.equals("download-self")) {
-                    File apk = Updates.download(getTargetContext(), operation.equals("download-termux"), message -> android.util.Log.i("ZephyrTest", message));
+                    File apk = Updates.download(getTargetContext(), operation.equals("download-termux"),
+                        (id, values) -> android.util.Log.i("ZephyrTest", AppLanguage.text(getTargetContext(), id, values)));
                     require(apk.length() > 10000, "Downloaded APK is incomplete");
                     result.putString("stream", "PASS: GitHub release API, APK download, official SHA-256, package and signing certificate verified.");
                     finish(Activity.RESULT_OK, result); return;
@@ -170,9 +181,7 @@ public final class SmokeTests extends Instrumentation {
                     runOnMainSync(() -> activity.startActivity(new Intent(Intent.ACTION_INSTALL_PACKAGE)
                         .setDataAndType(android.net.Uri.parse("content://cz.zephyr.termux.apk/termux.apk"), "application/vnd.android.package-archive")
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)));
-                    SystemClock.sleep(3000);
-                    String packageName = window().getPackageName().toString();
-                    require(packageName.contains("packageinstaller"), "Android installer did not open: " + packageName);
+                    waitForPackage("packageinstaller", true);
                     key(KeyEvent.KEYCODE_BACK);
                     result.putString("stream", "PASS: verified APK opened by Android package installer via read-only content URI; installation cancelled by test.");
                     finish(Activity.RESULT_OK, result); return;

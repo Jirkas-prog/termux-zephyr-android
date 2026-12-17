@@ -63,7 +63,10 @@ def main():
         '--key-pass', 'env:KEYSTORE_PASSWORD', '--out', output, build / 'aligned.apk')
     run(tools / 'apksigner', 'verify', '--verbose', output)
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
-    (dist / 'SHA256SUMS.txt').write_text(digest + '  zephyr-termux.apk\n')
+    versioned = dist / ('Zephyr-Termux-Android-' + config['version'] + '.apk')
+    shutil.copyfile(output, versioned)
+    (dist / 'SHA256SUMS.txt').write_text(
+        digest + '  zephyr-termux.apk\n' + digest + '  ' + versioned.name + '\n')
     print(str(output))
 
 
