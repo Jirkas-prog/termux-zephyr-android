@@ -12,7 +12,7 @@ _Screenshot of the actual app using an empty test profile._
 
 ## Install on a phone or tablet
 
-1. Download **zephyr-termux.apk** from the [verified 1.0.2 release](https://github.com/Jirkas-prog/termux-zephyr-android/releases/tag/v1.0.2). Open it and allow installation from that source if Android asks.
+1. Download [Zephyr-Termux-Android-1.0.3.apk](https://github.com/Jirkas-prog/termux-zephyr-android/releases/download/v1.0.3/Zephyr-Termux-Android-1.0.3.apk) from the [verified 1.0.3 release](https://github.com/Jirkas-prog/termux-zephyr-android/releases/tag/v1.0.3). Open it and allow installation from that source if Android asks.
 2. Choose **1 Download Termux**. The APK comes from [official GitHub releases](https://github.com/termux/termux-app/releases). Open Termux once and let it prepare the terminal. Allow notifications and background activity when requested.
 3. Return to the companion, choose **2 Connect Termux**, open Termux and paste the copied command: long-press → Paste, then Enter.
 4. Return after setup, choose **3 Allow commands** and grant the Android permission.

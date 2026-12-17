@@ -15,8 +15,8 @@ _Snímek skutečné aplikace na prázdném testovacím zařízení._
 
 ## Instalace na tabletu
 
-1. Z [ověřeného vydání 1.0.2](https://github.com/Jirkas-prog/termux-zephyr-android/releases/tag/v1.0.2)
-   stáhněte **zephyr-termux.apk** a otevřete jej. Android může požádat o povolení instalace z daného zdroje.
+1. Z [ověřeného vydání 1.0.3](https://github.com/Jirkas-prog/termux-zephyr-android/releases/tag/v1.0.3)
+   stáhněte [Zephyr-Termux-Android-1.0.3.apk](https://github.com/Jirkas-prog/termux-zephyr-android/releases/download/v1.0.3/Zephyr-Termux-Android-1.0.3.apk) a otevřete jej. Android může požádat o povolení instalace z daného zdroje.
 2. V průvodci zvolte **1 Stáhnout Termux**. APK se bere přímo z
    [oficiálních GitHub Releases](https://github.com/termux/termux-app/releases).
    Po instalaci Termux jednou otevřete a nechte dokončit přípravu terminálu.
