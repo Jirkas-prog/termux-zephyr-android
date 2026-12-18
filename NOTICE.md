@@ -1,16 +1,17 @@
-# Externí projekty
+# Third-party projects
 
-Tento repozitář obsahuje vlastní průvodní aplikaci a instalační skripty.
-Není oficiální aplikací Termuxu, Zephyr Project ani Espressifu.
-Následující projekty se stahují ze svých původních zdrojů a mají vlastní licence:
+This repository contains an independently developed companion app and installation scripts.
+It has no official affiliation with Termux, the Zephyr Project or Espressif.
+The installer downloads the following projects from their original sources. Each project has its own license.
 
-- [Termux](https://github.com/termux/termux-app), GPL-3.0.
-- [proot-distro](https://github.com/termux/proot-distro), GPL-3.0.
-- [Zephyr RTOS](https://github.com/zephyrproject-rtos/zephyr), převážně Apache-2.0; jednotlivé moduly mají své licence.
-- [Zephyr SDK](https://github.com/zephyrproject-rtos/sdk-ng), soubor komponent s vlastními licencemi.
-- [Espressif QEMU](https://github.com/espressif/qemu), převážně GPL-2.0.
-- [zephyr4squirrels](https://github.com/lenkakt/zephyr4squirrels), licence uvedené v původním projektu.
-- [Ubuntu](https://hub.docker.com/_/ubuntu), jednotlivé distribuční balíčky mají vlastní licence.
+- [Termux](https://github.com/termux/termux-app) uses GPL-3.0.
+- [proot-distro](https://github.com/termux/proot-distro) uses GPL-3.0.
+- [Zephyr RTOS](https://github.com/zephyrproject-rtos/zephyr) primarily uses Apache-2.0. Individual modules have their own licenses.
+- [Zephyr SDK](https://github.com/zephyrproject-rtos/sdk-ng) includes components with separate licenses.
+- [Espressif QEMU](https://github.com/espressif/qemu) primarily uses GPL-2.0.
+- [zephyr4squirrels](https://github.com/lenkakt/zephyr4squirrels) lists its licenses in the upstream project.
+- [Ubuntu](https://hub.docker.com/_/ubuntu) distributes packages under their respective licenses.
 
-APK Termuxu se nepřebaluje ani nepodepisuje jiným klíčem. Stahuje se přímo
-z oficiálního GitHub vydání a ověřuje se jeho kontrolní součet i certifikát.
+The installer downloads the Termux APK directly from the official GitHub release
+and verifies its checksum and signing certificate. It leaves the original package
+and signature intact.

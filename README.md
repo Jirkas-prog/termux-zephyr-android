@@ -1,8 +1,6 @@
 # Zephyr for Termux — Android without root
 
-**English** · [Čeština](README.cs.md)
-
-A native Android companion that downloads GitHub Termux, connects to it and sets up Ubuntu in proot for the **zephyr4squirrels** course. Build and run ESP32 exercises in QEMU, edit sources, open a Linux terminal, back up your work and download updates. Android root, Magisk, bootloader unlock and a Docker daemon are not required.
+This native Android companion downloads Termux from its GitHub releases, connects to it and sets up Ubuntu in proot for the **zephyr4squirrels** course. Build and run ESP32 exercises in QEMU, edit sources, open a Linux terminal, back up your work and download updates. You can use it without root access, Magisk, an unlocked bootloader or a Docker daemon.
 
 ![Zephyr companion on an isolated Android test device](docs/previews/dashboard-en.png)
 
@@ -31,7 +29,7 @@ The user confirms Android installation and permission prompts; the app does not 
 
 ## Language
 
-Starting with 1.0.3, select **Čeština** or **English** on first launch, including an upgrade from a version without a language setting. Use **Interface language** near the top of the main screen to change it later. The choice survives a restart. Existing exercises and settings are preserved. Exercise names, commands, protocol values and terminal output are not translated. Android permission dialogs follow the system language.
+Starting with 1.0.3, select **Czech** or **English** on first launch, including an upgrade from a version without a language setting. Use **Interface language** near the top of the main screen to change it later. The choice survives a restart. Existing exercises and settings are preserved. Exercise names, commands, protocol values and terminal output are not translated. Android permission dialogs follow the system language.
 
 ## Installed environment
 
